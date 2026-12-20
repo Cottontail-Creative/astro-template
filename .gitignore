@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env*
+!.env.example
+.dev.vars*
+.unlighthouse/
+.mirror-build-*/
+coverage/
+*.log
+.DS_Store
