@@ -1,6 +1,5 @@
 import { defineConfig } from "astro/config";
 import cottontailKit from "@cottontail/astro-kit";
-import { loadRedirects } from "@cottontail/astro-kit/redirects";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
@@ -17,6 +16,5 @@ export default defineConfig({
       },
     }),
   ],
-  redirects: loadRedirects(),
   vite: { plugins: [tailwindcss()] },
 });

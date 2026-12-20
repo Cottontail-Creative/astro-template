@@ -58,22 +58,14 @@ for (const siteEnv of [undefined, "preview", "production"]) {
     const htmlFiles = files(dist).filter((filename) =>
       filename.endsWith(".html"),
     );
-    assert.ok(
-      htmlFiles.length >= 7,
-      "fixture and redirect pages must all build",
-    );
+    assert.equal(htmlFiles.length, 6, "all fixture pages must build");
     const routes = [
       "index.html",
       "about/index.html",
       "blog/hello/index.html",
       "contact/index.html",
     ];
-    for (const route of [
-      ...routes,
-      "404.html",
-      "thanks/index.html",
-      "old-about/index.html",
-    ]) {
+    for (const route of [...routes, "404.html", "thanks/index.html"]) {
       assert.ok(existsSync(path.join(dist, route)), `${route} exists`);
     }
 
@@ -213,9 +205,16 @@ for (const siteEnv of [undefined, "preview", "production"]) {
       ).length,
       1,
     );
-    assert.match(
-      read("old-about/index.html"),
-      /https:\/\/example\.com\/about\//,
-    );
+    assert.equal(read("_redirects").trim(), "/old-about /about/ 301");
+    assert.ok(!existsSync(path.join(dist, "old-about")));
+    assert.ok(!existsSync(path.join(dist, "old-about.html")));
+    for (const filename of htmlFiles) {
+      assert.ok(
+        !tags(readFileSync(filename, "utf8"), "meta").some(
+          (tag) => tag["http-equiv"]?.toLowerCase() === "refresh",
+        ),
+        filename,
+      );
+    }
   });
 }

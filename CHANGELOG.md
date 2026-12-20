@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Deploy static assets on Cloudflare Workers with Wrangler, observability and the existing noindex 404 page.
+- Adopt the astro-kit 0.2.0 release through a semver Git dependency; generate HTTP redirects from CSV and verify six HTML pages without meta-refresh redirects in all three environments.
+- Document Workers Builds, preview domains and production cutover.
+
 Initial `v0.1.0` template:
 
 - Astro 7, Node 24, pnpm 12, and Tailwind 4 scaffold using the shared Cottontail kit and config presets.

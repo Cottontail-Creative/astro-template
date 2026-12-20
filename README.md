@@ -55,7 +55,7 @@ The kit owns `robots.txt`. Do not add `public/robots.txt`, which would collide w
 | `/contact/`    | Shared form markup around the site's visible fields        |
 | `/thanks/`     | Form success destination, excluded from indexing           |
 | `/404.html`    | Static error page, excluded from indexing                  |
-| `/old-about/`  | Example static redirect fallback                           |
+| `/old-about`   | Worker HTTP redirect                                       |
 
 `src/layouts/Page.astro` renders the kit's `Seo.astro` inside the head and imports the Tailwind stylesheet. It is a minimal site-owned layout. Edit `seo.config.ts` for public defaults such as site name, title template, social image, and Twitter handle. The fixture image at `public/images/social.svg` is a placeholder. Page props override defaults; the kit resolves canonical and image URLs against the production origin even in previews.
 
@@ -107,17 +107,13 @@ Recipient addresses, allowed origins, server-side validation, storage, notificat
 
 ## Redirects
 
-Commit `redirects.csv` at the repository root, even if empty. It uses the Cloudflare Bulk Redirects import layout with **no header**:
+Commit the headerless root `redirects.csv`; ordinary rows need only source and target:
 
 ```csv
-example.com/old-about,https://example.com/about/,301,FALSE,FALSE,FALSE,FALSE
+example.com/old-about,https://example.com/about/
 ```
 
-Columns are `source,target,status,preserve_query_string,include_subdomains,subpath_matching,preserve_path_suffix`. Trailing columns may be omitted. Sources are `host/path` without a scheme; targets are absolute HTTP(S) URLs. Status defaults to 301. Flags use uppercase `TRUE` or `FALSE`. Replace the example hostname and row with the site's actual map.
-
-`loadRedirects()` in `astro.config.mjs` validates and loads the map. Shared CI also checks that same-site destinations exist in `dist/`. On static hosting, Astro emits **meta-refresh pages, not HTTP 301 responses**. Those pages are a fallback; they cannot implement every CSV matching or query-preservation option.
-
-Real HTTP redirects remain a decision at the first migration that changes URLs: Aidan can import Cloudflare Bulk Redirects, or a separate redirects Worker can apply the map. Neither is built or configured by this template, and redirects do not belong in `static-forms`. Every URL change needs a deliberate redirect.
+The kit generates `dist/_redirects` in every environment, producing `/old-about /about/ 301`. Never commit `public/_redirects`. No source HTML or meta-refresh pages are generated. Workers applies these HTTP redirects; Astro dev/preview does not. Incoming queries are preserved by default. See the kit's `redirects/FORMAT.md` for flags, limits and unsupported cases. Redirects cannot shadow pages or assets.
 
 ## CI and dependency updates
 
@@ -125,18 +121,17 @@ Real HTTP redirects remain a decision at the first migration that changes URLs: 
 
 `renovate.json` extends `github>Cottontail-Creative/renovate-config`. Keep the lockfile committed and use `pnpm install --frozen-lockfile` in CI and deploy builds.
 
-The kit dependency uses `github:Cottontail-Creative/astro-kit#semver:^0.1.0` and the shared workflow uses `@v0.1.0`. Workflow versions use exact immutable tags; the kit's semver Git constraint lets Renovate track package tags. Commit the refreshed lockfile and verify CI when updating dependencies.
+The kit dependency uses `github:Cottontail-Creative/astro-kit#semver:^0.2.0`; commit the refreshed lockfile when updating. Shared workflow versions use exact immutable tags. Commit the refreshed lockfile and verify CI when updating dependencies.
 
-## Deploy to Laravel Cloud
+## Deploy on Cloudflare Workers
 
-Follow the workspace's Laravel Cloud MCP instructions and `prepare-javascript-application` / `deploy-application` skills when performing these steps. This checklist documents the setup; it does not provision hosting.
+1. Set `wrangler.jsonc` `name` to the site's repo name. The assets-only Worker serves `dist/`, with the existing noindex `404.html` as its error page.
+2. Aidan connects Workers Builds in the Cloudflare dashboard using Chrome or Safari with popups allowed. Select the site repository, production branch `main`, build command `pnpm build`, and deploy command `npx wrangler deploy`. Use Node 24 and the pinned pnpm version.
+3. Leave `SITE_ENV` unset in both production and preview build settings until cutover. Enable preview builds.
+4. Add an unused `<slug>.cottontail.dev` as a Worker custom domain for client previews (rule 5). Use a short lowercase hyphenated slug; do not change reserved or existing records. Coordinate the preview origin in static-forms and Turnstile coverage.
+5. At cutover, with Aidan's go-ahead, set `SITE_ENV=production` in production build settings, add the apex and www custom domains, and rebuild. The zone must be in the Worker's Cloudflare account. Leave preview build settings unset; remove the client preview domain with Aidan's go-ahead. Verify TLS, redirects, robots and indexing.
 
-1. Create one application named exactly like the site repo, with a `production` environment deploying `main`.
-2. Enable **Run as a static website** and set the published directory to `dist/`.
-3. Use Node 24 and the pinned pnpm version. Install with `pnpm install --frozen-lockfile`, then run `pnpm build`. If the build image needs Corepack activated, use `corepack enable` first.
-4. Before cutover, use Cloud's default domain and keep `SITE_ENV` unset or set to `preview`, even though the environment is named `production`. No database, cache, bucket, or other billable service is needed.
-5. Check page output, preview robots, noindex tags, assets, and form configuration on the hosted preview.
-6. At cutover, obtain Aidan's go-ahead for that specific site, add its custom domain through the MCP, set `SITE_ENV=production`, and rebuild. Aidan changes DNS himself. Verify the certificate, live pages, robots, and sitemap afterward.
+Validate locally after a build with `npx wrangler deploy --dry-run --outdir <scratch>`; no token is needed. `pnpm deploy` performs a real deployment.
 
 ## Create a mirror site
 
@@ -146,9 +141,9 @@ A mirror site starts from an **empty repo**, not this template. It has no Astro 
 {
   "private": true,
   "packageManager": "pnpm@12.30.1",
-  "scripts": { "build": "mirror-build" },
+  "scripts": { "build": "mirror-build --site https://example.com" },
   "dependencies": {
-    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^0.1.0"
+    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^0.2.0"
   }
 }
 ```
@@ -162,6 +157,8 @@ pnpm build                         # Unset SITE_ENV: protected preview
 SITE_ENV=preview pnpm build         # Explicit protected preview
 SITE_ENV=production pnpm build      # Original mirror bytes
 ```
+
+When the root CSV has records, `--site` is required to generate `dist/_redirects`. Never commit `mirror/_redirects` or `public/_redirects`. Copy the template's Wrangler config and add its Wrangler devDependency and deploy script for hosting.
 
 `mirror-build` copies the local snapshot into `dist/`; it does not crawl or download a website. It replaces previous output each time. In previews it adds `noindex, nofollow` inside HTML heads and writes disallow-all robots. **Noindex is additive:** an existing `index` robots tag can remain alongside the new tag; search engines apply the stricter directive ([Google's documented conflict rule](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)). In production, all source files are copied byte-for-byte, including the mirror's own `robots.txt`; no robots file is invented if absent. Review the original production indexing rules before launch.
 
