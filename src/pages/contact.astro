@@ -1,0 +1,33 @@
+---
+import Form from "@cottontail/astro-kit/Form.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page
+  title="Contact"
+  description="An example contact form for the static-forms service."
+>
+  <h1>Contact</h1>
+  <p>
+    This example uses a placeholder endpoint and a Turnstile test key. It does
+    not deliver messages.
+  </p>
+  <Form name="contact" redirect="/thanks/" errorRedirect="/contact/?form=error">
+    <p>
+      <label>
+        Name <input name="name" autocomplete="name" required />
+      </label>
+    </p>
+    <p>
+      <label>
+        Email <input name="email" type="email" autocomplete="email" required />
+      </label>
+    </p>
+    <p>
+      <label>
+        Message <textarea name="message" required></textarea>
+      </label>
+    </p>
+    <button type="submit">Send message</button>
+  </Form>
+</Page>

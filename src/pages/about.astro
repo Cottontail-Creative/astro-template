@@ -1,0 +1,21 @@
+---
+import Page from "../layouts/Page.astro";
+import { localBusiness, breadcrumbs } from "@cottontail/astro-kit/schema";
+---
+
+<Page
+  title="About"
+  description="An example content page with business and breadcrumb metadata."
+  jsonLd={[
+    localBusiness({ name: "Example", url: "https://example.com" }),
+    breadcrumbs({
+      items: [
+        { name: "Home", url: "https://example.com/" },
+        { name: "About", url: "https://example.com/about/" },
+      ],
+    }),
+  ]}
+>
+  <h1>About</h1>
+  <p>Replace this example content with information about your organization.</p>
+</Page>

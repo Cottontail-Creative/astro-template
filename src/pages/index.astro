@@ -1,0 +1,13 @@
+---
+import Page from "../layouts/Page.astro";
+import { organization } from "@cottontail/astro-kit/schema";
+---
+
+<Page
+  title="Home"
+  description="A minimal example site built with the Cottontail Astro kit."
+  jsonLd={organization({ name: "Example", url: "https://example.com" })}
+>
+  <h1>Example site</h1>
+  <p>A minimal starting point for an Astro site.</p>
+</Page>

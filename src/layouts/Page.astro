@@ -1,0 +1,29 @@
+---
+import Seo from "@cottontail/astro-kit/Seo.astro";
+import type { SeoProps } from "@cottontail/astro-kit";
+import "../styles/global.css";
+
+interface Props extends SeoProps {}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Seo {...Astro.props} />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/about/">About</a>
+        <a href="/blog/hello/">Blog</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

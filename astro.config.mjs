@@ -7,7 +7,16 @@ export default defineConfig({
   // Replace with the site's canonical production origin before launch.
   site: "https://example.com",
   output: "static",
-  integrations: [cottontailKit()],
+  integrations: [
+    cottontailKit({
+      sitemap: {
+        filter: (page) =>
+          !["/404/", "/404", "/thanks/", "/thanks"].includes(
+            new URL(page).pathname,
+          ),
+      },
+    }),
+  ],
   redirects: loadRedirects(),
   vite: { plugins: [tailwindcss()] },
 });
