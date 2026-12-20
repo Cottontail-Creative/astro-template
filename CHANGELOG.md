@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Update shared CI to v0.2.0 to verify Cloudflare Workers `_redirects`.
+
 - Deploy static assets on Cloudflare Workers with Wrangler, observability and the existing noindex 404 page.
 - Adopt the astro-kit 0.2.0 release through a semver Git dependency; generate HTTP redirects from CSV and verify six HTML pages without meta-refresh redirects in all three environments.
 - Document Workers Builds, preview domains and production cutover.

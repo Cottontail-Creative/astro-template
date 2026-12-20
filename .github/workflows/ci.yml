@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   site:
-    uses: Cottontail-Creative/ci/.github/workflows/astro.yml@v0.1.0
+    uses: Cottontail-Creative/ci/.github/workflows/astro.yml@v0.2.0
     with:
       budget: 90
 
