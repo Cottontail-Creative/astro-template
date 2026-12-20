@@ -125,7 +125,7 @@ Real HTTP redirects remain a decision at the first migration that changes URLs: 
 
 `renovate.json` extends `github>Cottontail-Creative/renovate-config`. Keep the lockfile committed and use `pnpm install --frozen-lockfile` in CI and deploy builds.
 
-**Initial release status:** the kit dependency currently uses `github:Cottontail-Creative/astro-kit#main` and the shared workflow uses `@main` while their initial release is validated. Before releasing the template, switch them to `github:Cottontail-Creative/astro-kit#semver:^0.1.0` and workflow `@v0.1.0`, refresh the lockfile, and verify CI again. Subsequent workflow versions use exact immutable tags; the kit's semver Git constraint lets Renovate track package tags.
+The kit dependency uses `github:Cottontail-Creative/astro-kit#semver:^0.1.0` and the shared workflow uses `@v0.1.0`. Workflow versions use exact immutable tags; the kit's semver Git constraint lets Renovate track package tags. Commit the refreshed lockfile and verify CI when updating dependencies.
 
 ## Deploy to Laravel Cloud
 
@@ -148,12 +148,12 @@ A mirror site starts from an **empty repo**, not this template. It has no Astro 
   "packageManager": "pnpm@12.30.1",
   "scripts": { "build": "mirror-build" },
   "dependencies": {
-    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#main"
+    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^0.1.0"
   }
 }
 ```
 
-The `#main` spec is temporary until `v0.1.0` exists; then use `#semver:^0.1.0`. Add `.nvmrc` containing `24`, ignore `node_modules/`, `dist/`, `.mirror-build-*/`, and local env files, and commit the generated `pnpm-lock.yaml`. Use the same Renovate preset and a workflow calling the shared `ci/.github/workflows/astro.yml` for ongoing updates and checks; mirrors may omit a sitemap. Copy only the reusable `site` job from this template's workflow, not its Astro-specific `fixture` job.
+Add `.nvmrc` containing `24`, ignore `node_modules/`, `dist/`, `.mirror-build-*/`, and local env files, and commit the generated `pnpm-lock.yaml`. Use the same Renovate preset and a workflow calling the shared `ci/.github/workflows/astro.yml@v0.1.0` for ongoing updates and checks; mirrors may omit a sitemap. Copy only the reusable `site` job from this template's workflow, not its Astro-specific `fixture` job.
 
 ```sh
 nvm use

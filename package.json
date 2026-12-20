@@ -17,7 +17,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#main",
+    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^0.1.0",
     "astro": "^7.5.2"
   },
   "devDependencies": {

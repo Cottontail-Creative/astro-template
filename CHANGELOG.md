@@ -9,4 +9,4 @@ Initial `v0.1.0` template:
 - Tests proving unset/preview indexing protection and production output, plus shared CI and a production audit.
 - Setup, content, forms, redirects, Laravel Cloud deployment, and standalone mirror documentation.
 
-The kit and CI references remain on `main` until the initial release tags exist.
+- Use the v0.1.0 kit release through a semver Git dependency and pin shared CI to `@v0.1.0`, including the documented mirror consumer.

@@ -11,8 +11,7 @@ permissions:
 
 jobs:
   site:
-    # Switch to @v0.1.0 when the initial shared CI release is tagged.
-    uses: Cottontail-Creative/ci/.github/workflows/astro.yml@main
+    uses: Cottontail-Creative/ci/.github/workflows/astro.yml@v0.1.0
     with:
       budget: 90
 
