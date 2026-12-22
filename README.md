@@ -110,17 +110,21 @@ Recipient addresses, allowed origins, server-side validation, storage, notificat
 
 `src/pages/privacy.astro` is a complete, plain-English privacy policy that every site publishes at `/privacy/`, linked from the layout's footer. Its text is shared; the facts come from the root `site.config.ts`, so nothing in the page names a business. Each site fills in:
 
-| Key                     | What it is                                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `owner`                 | The person or company responsible for the site, as the policy should name them.                             |
-| `siteName`              | The site's public name; the fixture reuses `seo.config.ts`'s `siteName`.                                    |
-| `contactPath`           | The page visitors use to reach the owner. Always a page path; the policy never prints an email address.     |
-| `privacy.effectiveDate` | When the current policy took effect, as `YYYY-MM-DD`. Update it whenever the policy or the services change. |
-| `services.contactForm`  | `true` when the site has a form. Adds the "Information you give us" section and the form-related sentences. |
-| `services.turnstile`    | `true` when forms use Cloudflare Turnstile, which the kit's `Form.astro` always does.                       |
-| `analytics.ga4`         | The Google Analytics 4 measurement ID. When set, the analytics and cookie sections describe it.             |
+| Key                     | What it is                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `owner`                 | The person or company responsible for the site, as the policy should name them.                                                               |
+| `siteName`              | The site's public name; the fixture reuses `seo.config.ts`'s `siteName`.                                                                      |
+| `contactPath`           | The page visitors use to reach the owner. Always a page path; the policy never prints an email address.                                       |
+| `privacy.effectiveDate` | When the current policy took effect, as `YYYY-MM-DD`. Update it whenever the policy or the services change.                                   |
+| `services.contactForm`  | `true` when the site has a form. Adds the "Information you give us" section and the form-related sentences.                                   |
+| `services.turnstile`    | `true` when forms use Cloudflare Turnstile, which the kit's `Form.astro` always does.                                                         |
+| `analytics.ga4`         | The Google Analytics 4 measurement ID (`G-…`). When set, the analytics and cookie sections describe it, and the layout loads gtag.js (below). |
 
 A section for a service the site does not use disappears rather than reading "not applicable". The policy does not add a cookie-consent banner. The fixture uses placeholder values, and its tests build the site twice with opposite service flags (`tests/fixtures/`) to prove each section toggles, that the page is indexable and in the sitemap, and that no email address appears. Review the generated page with the client before launch: it is a starting point written for a small business website, not legal advice.
+
+## Analytics
+
+`src/layouts/Page.astro` renders the kit's `Analytics.astro` in the head with `site.config.ts`'s `analytics.ga4`. The component needs astro-kit `^1.1.0`. It emits the Google Analytics 4 gtag.js snippet only in a production build with `SITE_ENV=production` and a measurement ID set; development, previews and sites without an ID emit nothing, and an ID that doesn't match `G-[A-Z0-9]+` fails the build. Leave `analytics` unset until the client has a GA4 property, then set the ID and update `privacy.effectiveDate`, since the privacy policy starts describing analytics at the same time. The tests build the fixture in `tests/fixtures/` with a test ID to prove the snippet appears in production only.
 
 ## Redirects
 
@@ -138,7 +142,7 @@ The kit generates `dist/_redirects` in every environment, producing `/old-about 
 
 `renovate.json` extends `github>Cottontail-Creative/renovate-config`. Keep the lockfile committed and use `pnpm install --frozen-lockfile` in CI and deploy builds.
 
-The kit dependency uses `github:Cottontail-Creative/astro-kit#semver:^1.0.0`; commit the refreshed lockfile when updating. Shared workflow versions use exact immutable tags. Commit the refreshed lockfile and verify CI when updating dependencies.
+The kit dependency uses `github:Cottontail-Creative/astro-kit#semver:^1.1.0`, the first release with `Analytics.astro`; commit the refreshed lockfile when updating. Shared workflow versions use exact immutable tags. Commit the refreshed lockfile and verify CI when updating dependencies.
 
 ## Deploy on Cloudflare Workers
 
@@ -160,7 +164,7 @@ A mirror site starts from an **empty repo**, not this template. It has no Astro 
   "packageManager": "pnpm@12.30.1",
   "scripts": { "build": "mirror-build --site https://example.com" },
   "dependencies": {
-    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^1.0.0"
+    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^1.1.0"
   }
 }
 ```

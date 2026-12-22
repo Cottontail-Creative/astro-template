@@ -73,46 +73,75 @@ const privacyHeadings = {
   contactForm: "Information you give us",
 };
 
+const gtag = /googletagmanager\.com/;
+
 // Builds with tests/fixtures/site.config.ts: analytics on, contact form and
 // Turnstile off, the inverse of the root fixture's flags.
-test("privacy policy sections follow the site config", () => {
-  const outDir = mkdtempSync(path.join(os.tmpdir(), "astro-template-privacy-"));
-  try {
-    const env = { ...process.env };
-    delete env.SITE_ENV;
-    execFileSync(
-      "pnpm",
-      [
-        "exec",
-        "astro",
-        "build",
-        "--config",
-        "tests/fixtures/astro.config.mjs",
-        "--outDir",
-        outDir,
-      ],
-      { cwd: root, env, stdio: "pipe", encoding: "utf8" },
+for (const siteEnv of [undefined, "preview", "production"]) {
+  test(`inverse fixture build with SITE_ENV=${siteEnv ?? "unset"}`, () => {
+    const outDir = mkdtempSync(
+      path.join(os.tmpdir(), "astro-template-inverse-"),
     );
-    const privacy = readFileSync(
-      path.join(outDir, "privacy/index.html"),
-      "utf8",
-    );
-    assert.deepEqual(headings(privacy), privacyHeadings.always);
-    assert.doesNotMatch(privacy, /contact form/i);
-    assert.doesNotMatch(privacy, /Turnstile/);
-    assert.match(privacy, /Google Analytics/);
-    assert.match(privacy, /href="https:\/\/policies\.google\.com\/privacy"/);
-    assert.match(
-      privacy,
-      /Google's <a href="https:\/\/tools\.google\.com\/dlpage\/gaoptout">browser add-on<\/a> or block/,
-    );
-    assert.match(privacy, /Cloudflare<\/a> hosts the website\./);
-    assert.doesNotMatch(privacy, /does not set cookies/);
-    assert.doesNotMatch(privacy, emailAddress);
-  } finally {
-    rmSync(outDir, { recursive: true, force: true });
-  }
-});
+    try {
+      const env = { ...process.env };
+      delete env.SITE_ENV;
+      if (siteEnv !== undefined) env.SITE_ENV = siteEnv;
+      execFileSync(
+        "pnpm",
+        [
+          "exec",
+          "astro",
+          "build",
+          "--config",
+          "tests/fixtures/astro.config.mjs",
+          "--outDir",
+          outDir,
+        ],
+        { cwd: root, env, stdio: "pipe", encoding: "utf8" },
+      );
+      const privacy = readFileSync(
+        path.join(outDir, "privacy/index.html"),
+        "utf8",
+      );
+      assert.deepEqual(headings(privacy), privacyHeadings.always);
+      assert.doesNotMatch(privacy, /contact form/i);
+      assert.doesNotMatch(privacy, /Turnstile/);
+      assert.match(privacy, /Google Analytics/);
+      assert.match(privacy, /href="https:\/\/policies\.google\.com\/privacy"/);
+      assert.match(
+        privacy,
+        /Google's <a href="https:\/\/tools\.google\.com\/dlpage\/gaoptout">browser add-on<\/a> or block/,
+      );
+      assert.match(privacy, /Cloudflare<\/a> hosts the website\./);
+      assert.doesNotMatch(privacy, /does not set cookies/);
+      assert.doesNotMatch(privacy, emailAddress);
+
+      const pages = files(outDir).filter((filename) =>
+        filename.endsWith(".html"),
+      );
+      assert.equal(pages.length, 7);
+      for (const filename of pages) {
+        const html = readFileSync(filename, "utf8");
+        const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+        if (siteEnv === "production") {
+          assert.ok(
+            tags(head, "script").some(
+              (tag) =>
+                tag.src ===
+                "https://www.googletagmanager.com/gtag/js?id=G-TEST000000",
+            ),
+            `${filename} loads gtag.js in production`,
+          );
+          assert.match(head, /gtag\("config",\s*"G-TEST000000"\)/, filename);
+        } else {
+          assert.doesNotMatch(html, gtag, `${filename} must not load gtag.js`);
+        }
+      }
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+}
 
 for (const siteEnv of [undefined, "preview", "production"]) {
   test(`fixture build with SITE_ENV=${siteEnv ?? "unset"}`, () => {
@@ -306,11 +335,15 @@ for (const siteEnv of [undefined, "preview", "production"]) {
       "the policy links to the contact page, never an email address",
     );
     for (const filename of htmlFiles) {
+      const html = readFileSync(filename, "utf8");
       assert.ok(
-        tags(readFileSync(filename, "utf8"), "a").some(
-          (tag) => tag.href === "/privacy/",
-        ),
+        tags(html, "a").some((tag) => tag.href === "/privacy/"),
         `${filename} links to the privacy policy`,
+      );
+      assert.doesNotMatch(
+        html,
+        gtag,
+        `${filename}: no analytics without an ID`,
       );
     }
 

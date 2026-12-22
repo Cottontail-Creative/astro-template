@@ -1,6 +1,8 @@
 ---
+import Analytics from "@cottontail/astro-kit/Analytics.astro";
 import Seo from "@cottontail/astro-kit/Seo.astro";
 import type { SeoProps } from "@cottontail/astro-kit";
+import site from "../../site.config";
 import "../styles/global.css";
 
 interface Props extends SeoProps {}
@@ -12,6 +14,7 @@ interface Props extends SeoProps {}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Seo {...Astro.props} />
+    <Analytics measurementId={site.analytics?.ga4} />
   </head>
   <body>
     <header>
