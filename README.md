@@ -117,7 +117,7 @@ The kit generates `dist/_redirects` in every environment, producing `/old-about 
 
 ## CI and dependency updates
 
-`.github/workflows/ci.yml` calls `Cottontail-Creative/ci/.github/workflows/astro.yml` for preview and production builds, sitemap/redirect checks, and a production Unlighthouse audit with budget 90. A separate fixture job runs formatting, type checks, and the three-environment test suite. Both run on pushes to `main`, pull requests, and manual dispatch. No deployment or secrets are involved.
+`.github/workflows/ci.yml` calls `Cottontail-Creative/ci/.github/workflows/astro.yml` for preview and production builds, and sitemap/redirect checks. Lighthouse is not part of CI; run it locally during a migration and on production after deploys (the workspace's `docs/testing.md`). A separate fixture job runs formatting, type checks, and the three-environment test suite. Both run on pushes to `main`, pull requests, and manual dispatch. No deployment or secrets are involved.
 
 `renovate.json` extends `github>Cottontail-Creative/renovate-config`. Keep the lockfile committed and use `pnpm install --frozen-lockfile` in CI and deploy builds.
 

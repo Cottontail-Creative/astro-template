@@ -13,7 +13,8 @@ jobs:
   site:
     uses: Cottontail-Creative/ci/.github/workflows/astro.yml@v0.2.0
     with:
-      budget: 90
+      # Lighthouse runs locally and on production, not in CI (docs/testing.md in the workspace).
+      unlighthouse: false
 
   fixture:
     name: Fixture checks
