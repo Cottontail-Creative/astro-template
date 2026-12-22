@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.0 — 2026-12-22
+
+- Use astro-kit `^1.0.0` and ci `v1.0.0`, the post-pilot stable kits.
+
 - Disable the workers.dev production address by default while retaining version preview URLs; document pre-cutover preview options.
 
 - Turn off the Unlighthouse audit in CI (`unlighthouse: false`); Lighthouse runs by hand

@@ -18,7 +18,7 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^0.2.0",
+    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^1.0.0",
     "astro": "^7.5.2"
   },
   "devDependencies": {

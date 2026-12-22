@@ -121,7 +121,7 @@ The kit generates `dist/_redirects` in every environment, producing `/old-about 
 
 `renovate.json` extends `github>Cottontail-Creative/renovate-config`. Keep the lockfile committed and use `pnpm install --frozen-lockfile` in CI and deploy builds.
 
-The kit dependency uses `github:Cottontail-Creative/astro-kit#semver:^0.2.0`; commit the refreshed lockfile when updating. Shared workflow versions use exact immutable tags. Commit the refreshed lockfile and verify CI when updating dependencies.
+The kit dependency uses `github:Cottontail-Creative/astro-kit#semver:^1.0.0`; commit the refreshed lockfile when updating. Shared workflow versions use exact immutable tags. Commit the refreshed lockfile and verify CI when updating dependencies.
 
 ## Deploy on Cloudflare Workers
 
@@ -143,12 +143,12 @@ A mirror site starts from an **empty repo**, not this template. It has no Astro 
   "packageManager": "pnpm@12.30.1",
   "scripts": { "build": "mirror-build --site https://example.com" },
   "dependencies": {
-    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^0.2.0"
+    "@cottontail/astro-kit": "github:Cottontail-Creative/astro-kit#semver:^1.0.0"
   }
 }
 ```
 
-Add `.nvmrc` containing `24`, ignore `node_modules/`, `dist/`, `.mirror-build-*/`, and local env files, and commit the generated `pnpm-lock.yaml`. Use the same Renovate preset and a workflow calling the shared `ci/.github/workflows/astro.yml@v0.1.0` for ongoing updates and checks; mirrors may omit a sitemap. Copy only the reusable `site` job from this template's workflow, not its Astro-specific `fixture` job.
+Add `.nvmrc` containing `24`, ignore `node_modules/`, `dist/`, `.mirror-build-*/`, and local env files, and commit the generated `pnpm-lock.yaml`. Use the same Renovate preset and a workflow calling the shared `ci/.github/workflows/astro.yml@v1.0.0` for ongoing updates and checks; mirrors may omit a sitemap. Copy only the reusable `site` job from this template's workflow, not its Astro-specific `fixture` job.
 
 ```sh
 nvm use

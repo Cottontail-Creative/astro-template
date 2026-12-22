@@ -8,7 +8,7 @@ Use strict semantic versioning for template releases. A change requiring consumi
 
 1. Confirm `gh auth status` shows `aidanweltner` active. Work inside this repository, following workspace and repo instructions.
 2. Confirm the selected `astro-kit` and `ci` release tags exist and are immutable.
-3. Keep the kit dependency on `github:Cottontail-Creative/astro-kit#semver:^0.1.0` and the reusable workflow reference on `@v0.1.0`, updating both and the README examples deliberately for later releases.
+3. Keep the kit dependency on the current major (`github:Cottontail-Creative/astro-kit#semver:^1.0.0`) and the reusable workflow reference on its exact tag (`@v1.0.0`), updating both and the README examples deliberately for later releases.
 4. Run `nvm use`, `pnpm update @cottontail/astro-kit`, and `pnpm install --frozen-lockfile`. Confirm the lockfile resolves the intended tagged kit revision.
 5. Run `pnpm lint`, `pnpm check`, and `pnpm test`. The test suite builds all three environment states; inspect any failures before proceeding.
 6. Repeat the install and checks from a fresh clone. Verify the mirror example in a separate empty folder, with the tagged kit and both preview and production builds.

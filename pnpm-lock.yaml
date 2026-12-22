@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@cottontail/astro-kit':
-        specifier: github:Cottontail-Creative/astro-kit#semver:^0.2.0
-        version: https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/a4a1b46373147e97d704726237b173eccf648cbf(astro@7.5.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(prettier@3.10.3)
+        specifier: github:Cottontail-Creative/astro-kit#semver:^1.0.0
+        version: https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/eb36da39b7e026db7e02a31a05af7db1e069fc5c(astro@7.5.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(prettier@3.10.3)
       astro:
         specifier: ^7.5.2
         version: 7.5.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -548,9 +548,9 @@ packages:
       vitest:
         optional: true
 
-  '@cottontail/astro-kit@https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/a4a1b46373147e97d704726237b173eccf648cbf':
-    resolution: {gitHosted: true, integrity: sha512-nDnozbRzL8ESnpbAoiXPBulTMFIhp1f/1gHJtrfJA51Tw0pW23QwBTndagxiOVqAxZlwWfWX4+IwMSDqsOffhA==, tarball: https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/a4a1b46373147e97d704726237b173eccf648cbf}
-    version: 0.2.0
+  '@cottontail/astro-kit@https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/eb36da39b7e026db7e02a31a05af7db1e069fc5c':
+    resolution: {gitHosted: true, integrity: sha512-a0xA1NgoLFvFMKFl3zLj4t2l4cszUJyA7Sf3ovUvcc4sLLPkw1afbT72CvlJvcgzG2bz1iKKBPExal/o+lqWGw==, tarball: https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/eb36da39b7e026db7e02a31a05af7db1e069fc5c}
+    version: 1.0.0
     engines: {node: '>=22.23.4'}
     hasBin: true
     peerDependencies:
@@ -3112,7 +3112,7 @@ snapshots:
       dotenv: 16.3.1
       undici: 8.13.1
 
-  '@cottontail/astro-kit@https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/a4a1b46373147e97d704726237b173eccf648cbf(astro@7.5.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(prettier@3.10.3)':
+  '@cottontail/astro-kit@https://codeload.github.com/Cottontail-Creative/astro-kit/tar.gz/eb36da39b7e026db7e02a31a05af7db1e069fc5c(astro@7.5.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(prettier@3.10.3)':
     dependencies:
       '@astrojs/sitemap': 3.7.8
       csv-parse: 7.0.3
