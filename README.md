@@ -22,7 +22,7 @@ pnpm dev
 
 Run the create/clone commands from the Cottontail workspace root. Add the new site to the workspace's `sites.yaml` following its instructions. Astro runs its own development server at `http://localhost:4321`; it is not served by Herd. If nvm is not loaded on a Herd-managed machine, source `"$HOME/Library/Application Support/Herd/config/nvm/nvm.sh"` first.
 
-No `.env` file is required. `.env.example` documents the one environment variable. Change the canonical `site` origin in `astro.config.mjs`, the SEO defaults, example content, and public form configuration before launching a real site.
+No `.env` file is required. `.env.example` documents the one environment variable. Change the canonical `site` origin in `astro.config.mjs`, the SEO defaults, the site config, example content, and public form configuration before launching a real site.
 
 ```sh
 pnpm check                 # Astro and TypeScript diagnostics
@@ -53,11 +53,12 @@ The kit owns `robots.txt`. Do not add `public/robots.txt`, which would collide w
 | `/about/`      | A content page, LocalBusiness and BreadcrumbList JSON-LD   |
 | `/blog/hello/` | Markdown collection, every `Seo` prop, and Article JSON-LD |
 | `/contact/`    | Shared form markup around the site's visible fields        |
+| `/privacy/`    | Privacy policy generated from `site.config.ts`             |
 | `/thanks/`     | Form success destination, excluded from indexing           |
 | `/404.html`    | Static error page, excluded from indexing                  |
 | `/old-about`   | Worker HTTP redirect                                       |
 
-`src/layouts/Page.astro` renders the kit's `Seo.astro` inside the head and imports the Tailwind stylesheet. It is a minimal site-owned layout. Edit `seo.config.ts` for public defaults such as site name, title template, social image, and Twitter handle. The fixture image at `public/images/social.svg` is a placeholder. Page props override defaults; the kit resolves canonical and image URLs against the production origin even in previews.
+`src/layouts/Page.astro` renders the kit's `Seo.astro` inside the head, imports the Tailwind stylesheet, and ends with a footer linking to the privacy policy. It is a minimal site-owned layout. Edit `seo.config.ts` for public defaults such as site name, title template, social image, and Twitter handle, and `site.config.ts` for the facts the privacy policy prints (below). The fixture image at `public/images/social.svg` is a placeholder. Page props override defaults; the kit resolves canonical and image URLs against the production origin even in previews.
 
 Collections live in `src/content.config.ts`, use Astro's `glob` loader, and **extend** the kit's schema:
 
@@ -104,6 +105,22 @@ import Form from "@cottontail/astro-kit/Form.astro";
 The component posts to `<endpoint>/<site>/<name>` and supplies `_honeypot`, `_redirect`, `_error_redirect`, the Turnstile widget, and its script. Sites own visible fields, styling, and success/error presentation. The fixture's tests inspect markup only; they do not send submissions or verify delivery.
 
 Recipient addresses, allowed origins, server-side validation, storage, notification mail, and secrets belong in the separate private `static-forms` service. Never put Turnstile secrets, Mailgun credentials, or recipient addresses in this site. Provision the service and verify end-to-end submission behavior before enabling a real form.
+
+## Privacy policy
+
+`src/pages/privacy.astro` is a complete, plain-English privacy policy that every site publishes at `/privacy/`, linked from the layout's footer. Its text is shared; the facts come from the root `site.config.ts`, so nothing in the page names a business. Each site fills in:
+
+| Key                     | What it is                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `owner`                 | The person or company responsible for the site, as the policy should name them.                             |
+| `siteName`              | The site's public name; the fixture reuses `seo.config.ts`'s `siteName`.                                    |
+| `contactPath`           | The page visitors use to reach the owner. Always a page path; the policy never prints an email address.     |
+| `privacy.effectiveDate` | When the current policy took effect, as `YYYY-MM-DD`. Update it whenever the policy or the services change. |
+| `services.contactForm`  | `true` when the site has a form. Adds the "Information you give us" section and the form-related sentences. |
+| `services.turnstile`    | `true` when forms use Cloudflare Turnstile, which the kit's `Form.astro` always does.                       |
+| `analytics.ga4`         | The Google Analytics 4 measurement ID. When set, the analytics and cookie sections describe it.             |
+
+A section for a service the site does not use disappears rather than reading "not applicable". The policy does not add a cookie-consent banner. The fixture uses placeholder values, and its tests build the site twice with opposite service flags (`tests/fixtures/`) to prove each section toggles, that the page is indexable and in the sitemap, and that no email address appears. Review the generated page with the client before launch: it is a starting point written for a small business website, not legal advice.
 
 ## Redirects
 

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -42,6 +50,70 @@ function jsonLd(html) {
     .map(([, , body]) => JSON.parse(body));
 }
 
+function headings(html) {
+  return [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map(([, text]) =>
+    text.replace(/\s+/g, " ").trim(),
+  );
+}
+
+const emailAddress = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
+const privacyHeadings = {
+  always: [
+    "Who we are",
+    "Information collected automatically",
+    "Cookies",
+    "How we use information",
+    "Service providers",
+    "How long we keep information",
+    "Your choices and rights",
+    "Children",
+    "Changes to this policy",
+    "Contact",
+  ],
+  contactForm: "Information you give us",
+};
+
+// Builds with tests/fixtures/site.config.ts: analytics on, contact form and
+// Turnstile off, the inverse of the root fixture's flags.
+test("privacy policy sections follow the site config", () => {
+  const outDir = mkdtempSync(path.join(os.tmpdir(), "astro-template-privacy-"));
+  try {
+    const env = { ...process.env };
+    delete env.SITE_ENV;
+    execFileSync(
+      "pnpm",
+      [
+        "exec",
+        "astro",
+        "build",
+        "--config",
+        "tests/fixtures/astro.config.mjs",
+        "--outDir",
+        outDir,
+      ],
+      { cwd: root, env, stdio: "pipe", encoding: "utf8" },
+    );
+    const privacy = readFileSync(
+      path.join(outDir, "privacy/index.html"),
+      "utf8",
+    );
+    assert.deepEqual(headings(privacy), privacyHeadings.always);
+    assert.doesNotMatch(privacy, /contact form/i);
+    assert.doesNotMatch(privacy, /Turnstile/);
+    assert.match(privacy, /Google Analytics/);
+    assert.match(privacy, /href="https:\/\/policies\.google\.com\/privacy"/);
+    assert.match(
+      privacy,
+      /Google's <a href="https:\/\/tools\.google\.com\/dlpage\/gaoptout">browser add-on<\/a> or block/,
+    );
+    assert.match(privacy, /Cloudflare<\/a> hosts the website\./);
+    assert.doesNotMatch(privacy, /does not set cookies/);
+    assert.doesNotMatch(privacy, emailAddress);
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
 for (const siteEnv of [undefined, "preview", "production"]) {
   test(`fixture build with SITE_ENV=${siteEnv ?? "unset"}`, () => {
     const env = { ...process.env };
@@ -58,12 +130,13 @@ for (const siteEnv of [undefined, "preview", "production"]) {
     const htmlFiles = files(dist).filter((filename) =>
       filename.endsWith(".html"),
     );
-    assert.equal(htmlFiles.length, 6, "all fixture pages must build");
+    assert.equal(htmlFiles.length, 7, "all fixture pages must build");
     const routes = [
       "index.html",
       "about/index.html",
       "blog/hello/index.html",
       "contact/index.html",
+      "privacy/index.html",
     ];
     for (const route of [...routes, "404.html", "thanks/index.html"]) {
       assert.ok(existsSync(path.join(dist, route)), `${route} exists`);
@@ -112,6 +185,7 @@ for (const siteEnv of [undefined, "preview", "production"]) {
     } else {
       assert.ok(locations.includes("https://example.com/about/"));
       assert.ok(locations.includes("https://example.com/blog/hello/"));
+      assert.ok(locations.includes("https://example.com/privacy/"));
       assert.ok(
         !locations.some((url) => /\/(404|thanks|old-about)\/?$/.test(url)),
       );
@@ -205,6 +279,41 @@ for (const siteEnv of [undefined, "preview", "production"]) {
       ).length,
       1,
     );
+    const privacy = read("privacy/index.html");
+    assert.match(privacy, /<title>Privacy policy · Example<\/title>/);
+    assert.match(privacy, /<h1[^>]*>Privacy policy<\/h1>/);
+    assert.match(
+      privacy,
+      /<time datetime="2026-12-22">December 22, 2026<\/time>/,
+    );
+    assert.match(privacy, /Example is operated by Example Company/);
+    assert.deepEqual(headings(privacy), [
+      privacyHeadings.always[0],
+      privacyHeadings.contactForm,
+      ...privacyHeadings.always.slice(1),
+    ]);
+    assert.match(privacy, /Turnstile/);
+    assert.match(
+      privacy,
+      /Cloudflare<\/a> hosts the website, receives contact form submissions and provides Turnstile\./,
+    );
+    assert.match(privacy, /use our <a href="\/contact\/">contact page<\/a>\./);
+    assert.match(privacy, /does not set cookies/);
+    assert.doesNotMatch(privacy, /Google Analytics/);
+    assert.doesNotMatch(privacy, emailAddress);
+    assert.ok(
+      tags(privacy, "a").filter((tag) => tag.href === "/contact/").length >= 2,
+      "the policy links to the contact page, never an email address",
+    );
+    for (const filename of htmlFiles) {
+      assert.ok(
+        tags(readFileSync(filename, "utf8"), "a").some(
+          (tag) => tag.href === "/privacy/",
+        ),
+        `${filename} links to the privacy policy`,
+      );
+    }
+
     assert.equal(read("_redirects").trim(), "/old-about /about/ 301");
     assert.ok(!existsSync(path.join(dist, "old-about")));
     assert.ok(!existsSync(path.join(dist, "old-about.html")));

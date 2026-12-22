@@ -1,0 +1,210 @@
+---
+import Page from "../layouts/Page.astro";
+import site from "../../site.config";
+
+const { owner, siteName, contactPath, privacy, services } = site;
+const analytics = Boolean(site.analytics?.ga4);
+const effective = new Date(`${privacy.effectiveDate}T00:00:00Z`);
+if (Number.isNaN(effective.getTime())) {
+  throw new Error(
+    "site.config.ts privacy.effectiveDate must be a YYYY-MM-DD date.",
+  );
+}
+const effectiveText = effective.toLocaleDateString("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+---
+
+<Page
+  title="Privacy policy"
+  description={`How ${siteName} collects, uses and protects information about its visitors.`}
+>
+  <article>
+    <h1>Privacy policy</h1>
+    <p>
+      Effective <time datetime={privacy.effectiveDate}>{effectiveText}</time>
+    </p>
+
+    <section>
+      <h2>Who we are</h2>
+      <p>
+        {siteName} is operated by {owner}, referred to in this policy as "we" or
+        "us". This policy explains what information we collect when you use this
+        website, how we use it, and the choices you have.
+      </p>
+    </section>
+
+    {services.contactForm && (
+      <section>
+        <h2>Information you give us</h2>
+        <p>
+          When you send a message through our contact form, we receive what you
+          enter, such as your name, your email address and the message itself.
+          We use it to reply to you and to deal with whatever you asked about.
+        </p>
+        {services.turnstile && (
+          <p>
+            The form is protected by Cloudflare Turnstile, which checks that a
+            submission comes from a person rather than an automated program.
+            Turnstile looks at signals from your browser and connection to make
+            that decision, and Cloudflare describes what it processes in its own
+            privacy policy.
+          </p>
+        )}
+      </section>
+    )}
+
+    <section>
+      <h2>Information collected automatically</h2>
+      <p>
+        Our hosting provider, Cloudflare, keeps server logs of requests to this
+        website. A log entry can include your IP address, the browser and device
+        you used, the pages you requested and when you requested them. These
+        logs help us keep the website running and secure.
+      </p>
+      {analytics && (
+        <p>
+          We also use Google Analytics to understand how the website is used. It
+          records the pages you visit, how you arrived, the kind of device and
+          browser you use and your approximate location, derived from your IP
+          address. Google processes this information on our behalf and describes
+          its own use of it in its privacy policy. We do not use analytics to
+          identify you personally.
+        </p>
+      )}
+    </section>
+
+    <section>
+      <h2>Cookies</h2>
+      {analytics ? (
+        <p>
+          Google Analytics sets cookies in your browser to tell returning
+          visitors from new ones and to measure visits. You can block or delete
+          these cookies in your browser settings; the website works without
+          them.
+        </p>
+      ) : (
+        <p>This website does not set cookies for tracking or advertising.</p>
+      )}
+      {services.turnstile && (
+        <p>
+          Cloudflare Turnstile may store a short-lived token in your browser
+          while it verifies a form submission.
+        </p>
+      )}
+    </section>
+
+    <section>
+      <h2>How we use information</h2>
+      <ul>
+        {services.contactForm && <li>To reply to messages you send us.</li>}
+        <li>
+          To deliver the website and keep it secure, including detecting abuse.
+        </li>
+        {analytics && (
+          <li>
+            To learn which pages are useful so we can improve the website.
+          </li>
+        )}
+        <li>To meet legal obligations, where they apply.</li>
+      </ul>
+      <p>
+        We do not sell your information, and we do not use it for advertising.
+      </p>
+    </section>
+
+    <section>
+      <h2>Service providers</h2>
+      <p>
+        We rely on a small number of companies to run this website. Each
+        processes information on our behalf and under its own privacy policy.
+      </p>
+      <ul>
+        <li>
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>{" "}
+          hosts the website
+          {services.contactForm && ", receives contact form submissions"}
+          {services.turnstile && " and provides Turnstile"}.
+        </li>
+        {services.contactForm && (
+          <li>Our email provider delivers contact form messages to us.</li>
+        )}
+        {analytics && (
+          <li>
+            <a href="https://policies.google.com/privacy">Google</a> provides
+            Google Analytics.
+          </li>
+        )}
+      </ul>
+    </section>
+
+    <section>
+      <h2>How long we keep information</h2>
+      <p>
+        Server logs are kept for a short period by our hosting provider and then
+        deleted.
+      </p>
+      {services.contactForm && (
+        <p>
+          Messages sent through the contact form are kept for as long as we need
+          them to handle your request, and for a reasonable period afterwards in
+          case we need to refer back to the conversation.
+        </p>
+      )}
+      {analytics && (
+        <p>
+          Analytics data is kept for the retention period set in our Google
+          Analytics account and then deleted or aggregated.
+        </p>
+      )}
+    </section>
+
+    <section>
+      <h2>Your choices and rights</h2>
+      <p>
+        You can ask us what information we hold about you, ask us to correct it,
+        or ask us to delete it. To make a request, use our{" "}
+        <a href={contactPath}>contact page</a>. Depending on where you live, you
+        may have further rights under local law, such as the right to object to
+        processing or to complain to a supervisory authority.
+      </p>
+      {analytics && (
+        <p>
+          To opt out of Google Analytics, install Google's{" "}
+          <a href="https://tools.google.com/dlpage/gaoptout">browser add-on</a>{" "}
+          or block cookies for this website in your browser.
+        </p>
+      )}
+      <p>
+        You are not required to give us any information. The website works
+        without it.
+      </p>
+    </section>
+
+    <section>
+      <h2>Children</h2>
+      <p>
+        This website is not directed at children under 13, and we do not
+        knowingly collect information from them. If you believe a child has
+        given us information, contact us and we will delete it.
+      </p>
+    </section>
+
+    <section>
+      <h2>Changes to this policy</h2>
+      <p>
+        We may update this policy as the website or the law changes. The date at
+        the top shows when the current version took effect.
+      </p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        If you have a question about this policy or about your information, use
+        our <a href={contactPath}>contact page</a>.
+      </p>
+    </section>
+  </article>
+</Page>

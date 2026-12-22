@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add a `previews` block to `wrangler.jsonc` so Workers Builds preview deployments, which run `wrangler preview` on non-production branches, no longer fail on a missing block.
+- Add a privacy policy page at `/privacy/`, written in plain English and filled from a new root `site.config.ts` (owner, site name, contact path, effective date, service flags and an optional GA4 measurement ID). Sections for unused services are omitted. The layout gains a footer linking to it, and the tests build with opposite service flags to prove the sections toggle and that no email address is printed.
+
 ## 1.0.0 — 2026-12-22
 
 - Use astro-kit `^1.0.0` and ci `v1.0.0`, the post-pilot stable kits.
