@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Disable the workers.dev production address by default while retaining version preview URLs; document pre-cutover preview options.
+
 - Turn off the Unlighthouse audit in CI (`unlighthouse: false`); Lighthouse runs by hand
   during migrations and on production instead.
 - Update shared CI to v0.2.0 to verify Cloudflare Workers `_redirects`.
